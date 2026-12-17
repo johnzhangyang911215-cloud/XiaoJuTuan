@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffbf3">
+  <meta name="description" content="小橘团，一只会翻书的 Mac 桌宠。A tiny, book-loving macOS companion for local Claude Code activity.">
+  <meta property="og:title" content="小橘团 · XiaoJuTuan">
+  <meta property="og:description" content="给 Claude Code 配一只会翻书的桌宠。Meet the tiny desk companion for your Mac.">
+  <meta property="og:image" content="https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/media/share.png">
+  <meta property="og:url" content="https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="media/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="pet.js"></script>
+  <title>小橘团 · Claude Code 的 Mac 桌宠</title>
+</head>
+<body id="top">
+  <header class="wrap top">
+    <a class="brand" href="#top"><img width="46" height="46" src="media/icon.png" alt=""><span data-en="XiaoJuTuan">小橘团</span></a>
+    <nav aria-label="主导航" data-label="Main navigation">
+      <a class="wide" href="#looks" data-en="Looks">外观</a>
+      <a class="wide" href="#start" data-en="Get started">使用指南</a>
+      <a href="https://github.com/johnzhangyang911215-cloud/XiaoJuTuan">GitHub <span aria-hidden="true">↗</span></a>
+      <button id="lang" lang="en" hidden>English</button>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="title">
+      <div class="intro">
+        <a href="https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/tag/v0.6.0-beta.1" class="edition"><span class="dot"></span> v0.6.0-beta.1 <span aria-hidden="true">↗</span></a>
+        <h1 id="title">
+          <span data-en="You code.">你写代码，</span><br>
+          <span class="marked"><span data-en="I’ll keep watch.">我帮你看进度</span><svg viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M5 17C86 5 227 2 294 12M210 16Q249 11 280 16"/></svg></span><span class="period">。</span>
+        </h1>
+        <p class="summary" data-en="I’m XiaoJuTuan, a little pet for your Mac. I turn pages while Claude Code works and look up when it needs your input or approval.">我是小橘团，住在 Mac 桌角。Claude Code 工作时，我会安静地翻书。等你输入或审批时，我就抬头提醒你。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.6.0-beta.1/XiaoJuTuan-macOS-0.6.0-beta.1.zip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <span data-en="Download for Mac">下载 Mac 版</span>
+          </a>
+          <button id="tour" class="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 4.5Q6 3 7.4 3.8L20 11.2Q21.1 12 20 12.8L7.4 20.2Q6 21 6 19.5Z"/><rect class="stop" x="5" y="5" width="14" height="14" rx="2"/></svg>
+            <span data-en="Play 39s tour">看 39 秒演示</span>
+          </button>
+        </div>
+        <p class="meta">macOS 13+ · Apple silicon &amp; Intel · <a href="#install" data-en="Not notarized">尚未公证</a></p>
+      </div>
+      <div class="stage" id="demo" role="group" aria-label="模拟预览" data-label="Simulated preview">
+        <div class="stage-top">
+          <span class="preview-label"><span data-en="Demo">模拟预览</span> <span id="counter">01 / 09</span></span>
+          <button id="motion" class="round" aria-label="暂停动画" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="m7 4 13 8-13 8Z"/></svg>
+          </button>
+        </div>
+        <div class="illustration">
+          <svg class="stars" viewBox="0 0 450 310" aria-hidden="true">
+            <path class="spark" d="m38 226 3-12 3 12 11 3-11 3-3 12-3-12-11-3Zm343-154 5-17 4 17 15 5-15 4-4 16-5-16-15-4Z"/>
+            <g class="ray"><path d="m79 80-15-18m2 34-23-6m53-22-5-23"/><path d="m377 243 16 12m-24-1 3 14"/></g>
+          </svg>
+          <img id="poster" width="512" height="512" src="media/running-still.webp" alt="小橘团正捧着笔记本翻页">
+          <img id="animated" width="512" height="512" alt="" hidden>
+        </div>
+        <div class="controls" hidden>
+          <button class="round" id="prev" aria-label="上一个动作" data-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <div class="picker">
+            <select id="scenes" aria-label="选择演示动作" data-label="Choose a demo scene"></select>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <button class="round" id="next" aria-label="下一个动作" data-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <p id="hint" aria-live="polite" aria-atomic="true">工作中 · 小橘团正捧着笔记本翻页</p>
+        <noscript><p><a href="media/preview.gif">观看动图 · View GIF</a></p></noscript>
+      </div>
+    </section>
+    <section class="gallery" id="looks" aria-labelledby="looks-title">
+      <div class="wrap">
+        <h2 id="looks-title" data-en="Five looks, one little bookworm">五种模样，都爱翻书</h2>
+        <p data-en="Click the pet and open Appearance. You can also pick one of four sizes, starting at 124 pt.">点一下小橘团，在「外观」里换装。大小也有四档，最小只有 124 点宽。</p>
+        <div class="looks">
+          <figure><img src="media/look-mochi.png" loading="lazy" width="380" height="380" alt=""><figcaption data-en="Mochi">小橘团</figcaption></figure>
+          <figure><img src="media/look-gel.png" loading="lazy" width="380" height="380" alt=""><figcaption data-en="Soft vinyl">奶油软胶</figcaption></figure>
+          <figure><img src="media/look-plush.png" loading="lazy" width="380" height="380" alt=""><figcaption data-en="Peach plush">蜜桃短绒</figcaption></figure>
+          <figure><img src="media/look-gentle.png" loading="lazy" width="380" height="380" alt=""><figcaption data-en="Round eyes">圆眼机械</figcaption></figure>
+          <figure><img src="media/look-classic.png" loading="lazy" width="380" height="380" alt=""><figcaption data-en="Classic">初版机械</figcaption></figure>
+        </div>
+      </div>
+    </section>
+    <section class="wrap guide" id="start" aria-labelledby="start-title">
+      <div class="example">
+        <div class="example-art">
+          <img src="media/panel-zh.png" width="172" height="246" loading="lazy" alt="状态栏示例，Code 工作中，CPU 24%，内存 61%" id="panel">
+        </div>
+        <p data-en="Mac window · sample data">Mac 小窗 · 示例数据</p>
+      </div>
+      <div>
+        <h2 id="start-title" data-en="Find me by the Dock">在桌面右下角见</h2>
+        <ol>
+          <li id="install">
+            <h3 data-en="Download and check the ZIP">下载并校验压缩包</h3>
+            <p><a href="https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/tag/v0.6.0-beta.1" data-en="Get the beta">下载测试版</a> · <a href="https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.6.0-beta.1/SHA256SUMS" data-en="SHA-256 checksums">SHA-256 校验文件</a></p>
+            <p data-en="Unzip and move XiaoJuTuan.app to Applications. This beta is signed locally, without Apple notarization. If macOS blocks it, you can build from source.">解压，把 XiaoJuTuan.app 放进「应用程序」。测试版仅做本地签名，尚未通过 Apple 公证。若系统拦截，可从源码自行构建。</p>
+          </li>
+          <li>
+            <h3 data-en="Try a scene without Claude">不用开 Claude，先看看动作</h3>
+            <p data-en="Drag to move. Click the pet or the book in the menu bar to try a scene, switch languages or hide the Mac CPU and memory estimates.">拖动小橘团就能挪位置。点她或菜单栏的小书，可手动演示、切换语言，或隐藏整台 Mac 的 CPU 和内存估算值。</p>
+          </li>
+          <li>
+            <h3 data-en="Follow local Code">跟随本机 Code</h3>
+            <p data-en="Use a local session in Claude Desktop’s Code tab. Choose Follow local Code, then check Connection details. Handle input and approvals in Claude.">使用 Claude 桌面版 Code 页的本机会话。选「跟随本机 Code」，再看「接入情况」。输入和审批都要回到 Claude 里处理。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="wrap faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-en="A few things to know">关于联动</h2>
+      <div>
+        <details open>
+          <summary data-en="What does “Linked” mean?">「已接入」是什么意思？</summary>
+          <p data-en="The local worker is still present. Its last idle record is at least five minutes old. That tells us neither the outcome nor what is happening now. The green check appears only in the simulated success scene.">本机会话还在，上次空闲记录已超过五分钟。它无法证明当前进度或上次结果。绿勾只在模拟成功的演示里出现。</p>
+        </details>
+        <details>
+          <summary data-en="Which sessions can she see?">能看到哪些会话？</summary>
+          <p data-en="This beta supports local Code in Claude Desktop only. Chat, Cowork, terminal, IDE and remote sessions are outside its scope. We observed a historical idle record on a real Mac. Busy, input and approval use test fixtures in our checks. Local formats can change.">本版只接 Claude 桌面版里选择本机运行的 Code。Chat、Cowork、终端、IDE 和远程会话均未接入。实机验证到历史空闲记录，工作、输入与审批用模拟数据验证。本地记录格式可能随版本变化。</p>
+        </details>
+        <details>
+          <summary data-en="What stays on my Mac?">会读我的对话吗？</summary>
+          <p data-en="The Mac app checks process identities and decodes selected status fields from a local activity record. It never opens transcripts, extracts titles, submits approvals, installs hooks or sends telemetry. Switch to App presence only to stop checking Code. This page runs a simulation and cannot see local activity.">Mac 应用核对进程身份，只解析本地状态记录中的必要字段。不打开对话记录，不提取标题，不代点审批，不装钩子，也不上报数据。选「仅看应用开关」即可停读 Code 状态。本网页只播放模拟动画，无法查看本机活动。</p>
+        </details>
+        <details>
+          <summary data-en="Why is there no signal?">为什么显示「暂无信号」？</summary>
+          <p data-en="An open Claude window alone does not mean a local Code session is active. Check your session type and Connection details. If verification fails or an update goes stale, she stops showing old activity. No signal is never a success.">仅打开 Claude 不代表有本机 Code 会话。请先看会话类型和「接入情况」。记录无法验证或工作状态过期时，她会停下旧动作，绝不会把断连当成完成。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <div>
+        <strong>小橘团 · XiaoJuTuan</strong>
+        <p data-en="An independent project. Unaffiliated with Anthropic.">独立桌宠项目，与 Anthropic 无隶属关系。</p>
+      </div>
+      <nav aria-label="更多链接" data-label="More links">
+        <a href="https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/blob/main/BUILD.md" data-en="Build guide">构建说明</a>
+        <a href="https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/issues" data-en="Feedback">反馈</a>
+        <a href="https://johnzhangyang911215-cloud.github.io/XiaoYun/" data-en="Meet XiaoYun for Codex ↗">去看弟弟小云 ↗</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

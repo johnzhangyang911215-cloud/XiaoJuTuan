@@ -1,0 +1,14 @@
+/.build/
+/dist/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.dSYM/
+__pycache__/
+*.pyc
+*.p12
+*.mobileprovision
+*.key
+.env
+.env.*
+node_modules/
