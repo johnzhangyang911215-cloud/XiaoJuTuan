@@ -42,7 +42,8 @@ h1, h2, h3 { font-family: var(--round); letter-spacing: -.04em; }
 h1 { margin: 21px 0 29px; font-size: clamp(2.65rem, 5.2vw, 4.32rem); line-height: 1.21; font-weight: 850; }
 :lang(en) h1 { font-size: clamp(2.6rem, 5.45vw, 4.44rem); letter-spacing: -.05em; line-height: 1.09; }
 .marked { position: relative; color: var(--orange); }
-.marked svg { width: 61%; height: .28em; position: absolute; right: -3%; bottom: -.12em; color: #ffab61; stroke-width: 7; }
+.marked svg { width: 55%; height: .25em; position: absolute; right: -1%; bottom: -.18em; color: #ffab61; stroke-width: 7; }
+:lang(en) .marked svg { width: 45%; bottom: -.2em; }
 .period { color: var(--orange); }
 :lang(en) .period { display: none; }
 .summary { color: var(--text); font-size: clamp(1.01rem, 1.6vw, 1.19rem); line-height: 1.85; max-width: 25em; text-wrap: pretty; }

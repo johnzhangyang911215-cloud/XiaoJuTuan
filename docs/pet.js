@@ -52,11 +52,19 @@
     describe();
     const path = 'media/' + scenes[index][0];
     const token = ++loading;
-    // Hold a lightweight pose until the requested animation has loaded.
-    poster.style.visibility = 'visible';
-    poster.src = path + '-still.webp';
+    // Browsers can keep a previous bitmap visible while replacing src.
+    // Clear it immediately so a demo check can never carry into an error.
+    poster.style.visibility = 'hidden';
     animated.hidden = true;
     animated.removeAttribute('src');
+    poster.onload = () => {
+      if (token === loading && animated.hidden && poster.naturalWidth) {
+        poster.style.visibility = 'visible';
+      }
+    };
+    const keyframe = path + '-still.webp';
+    if (poster.getAttribute('src') === keyframe && poster.complete) poster.onload();
+    else poster.src = keyframe;
     if (!still) {
       animated.onload = () => {
         if (token !== loading || !animated.naturalWidth) return;

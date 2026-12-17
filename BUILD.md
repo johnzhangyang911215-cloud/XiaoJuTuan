@@ -52,6 +52,8 @@ The package script builds arm64 and x86_64 from source, merges the binaries, cre
 
 Open `docs/index.html` to preview the static bilingual page. Add `?lang=zh` or `?lang=en` to force a language. GitHub Pages serves the `docs` directory directly. No app or session data enters the site.
 
+With Node.js 22, run `node tests/DemoCheck.cjs` for an optional offline check of the controls, delayed image loads, and timing against the native 39-second tour. No npm dependencies are needed.
+
 The generated media is already checked in. To render a separate copy with the native drawing code and synthetic poses, install FFmpeg with the `libwebp` and `libwebp_anim` encoders, then run the following.
 
 ```sh
