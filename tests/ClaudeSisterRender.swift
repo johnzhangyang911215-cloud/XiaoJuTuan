@@ -55,6 +55,22 @@ import AppKit
             }
             expect(solid > w * w * scale * scale / 3, "missing body \(state) @\(w)x\(scale)")
             expect(edge == 0, "clipped visible artwork \(state) @\(w)x\(scale)")
+            if state == .running {
+                // The reader faces the pages. Between the two mittens, the
+                // viewer should see the blue binding throughout a page turn.
+                let side = w * scale
+                for half in [34..<47, 53..<66] {
+                    var blue = 0, area = 0
+                    for y in side * 64 / 100..<side * 74 / 100 {
+                        for x in side * half.lowerBound / 100..<side * half.upperBound / 100 {
+                            let p = bytes + y * pixels.bytesPerRow + x * 4
+                            if Int(p[2]) > Int(p[0]) + 22 && p[3] > 180 { blue += 1 }
+                            area += 1
+                        }
+                    }
+                    expect(blue * 2 > area, "outward-facing book cover \(renderer.look) @\(w)pt, t=\(t)")
+                }
+            }
             // Mochi uses 1.5× the original 23 by 30 eyes on a 420-point canvas.
             if renderer.look == .mochi && w == 420 && scale == 1 {
                 for xc in [138, 270] {

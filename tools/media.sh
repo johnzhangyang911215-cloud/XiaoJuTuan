@@ -7,7 +7,7 @@ out="${1:-$PWD/docs/media}"
 ffmpeg="${FFMPEG:-ffmpeg}"
 mkdir -p "$build" "$out"
 stage="$(mktemp -d "$build/media.XXXXXXXX")"
-drawing=(mac/{Language,Status,Rehearsal,SisterFeed,CodeSignal,Appearance,Renderer,Journal,SoftRobot,Mochi}.swift)
+drawing=(mac/{Language,Status,Rehearsal,SisterFeed,CodeSignal,ChatSignal,Appearance,Renderer,Journal,SoftRobot,Mochi}.swift)
 /usr/bin/swiftc -O -swift-version 5 -module-cache-path "$build/ModuleCache" -framework AppKit \
   "${drawing[@]}" tools/RenderDemo.swift -o "$stage/render"
 echo "Native frames in $stage"

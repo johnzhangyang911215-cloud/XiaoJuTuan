@@ -25,6 +25,10 @@ struct SisterFeed {
     private(set) var application: DesktopPresence?
     private(set) var tracksCode = true
     private(set) var code: CodeSignal?
+    private(set) var tracksChat = false
+    private(set) var chat: ChatSignal?
+    private var lastChatAt: Double?
+    private(set) var seenChat: Set<ChatSignal> = []
     // Ephemeral diagnostic flags. No events, time history or session identities.
     private(set) var seen: Set<CodeSignal> = []
     private(set) var demo: Rehearsal?
@@ -36,30 +40,54 @@ struct SisterFeed {
 
     // The pet can breathe while the task status is unknown. Never feed the app's
     // lifecycle or host counters into SisterLogic as a synthetic task observation.
-    var task: SisterState { demo?.logic.state ?? code?.task ?? .unknown }
+    var chatInFront: Bool { chat?.hasPriority(over: code) == true }
+    var task: SisterState {
+        if let demo { return demo.logic.state }
+        if chatInFront && chat == .replying { return .running }
+        return code?.task ?? .unknown
+    }
     var poseState: SisterState {
+        if chatInFront { return chat == .replying ? .running : .idle }
         if application == .open && (code == nil || code == .noSession || code == .lastIdle) { return .idle }
         return task
     }
     var poseSince: Double { demo?.logic.since ?? changedAt }
 
-    mutating func follow(at now: Double, trackCode: Bool? = nil) {
+    mutating func follow(at now: Double, trackCode: Bool? = nil, trackChat: Bool? = nil) {
         demo = nil
         application = nil
+        chat = nil
+        lastChatAt = nil
         if let trackCode { tracksCode = trackCode }
+        tracksChat = tracksCode && (trackChat ?? tracksChat)
+        if !tracksChat { seenChat.removeAll() }
         if !tracksCode { seen.removeAll() }
         refresh(at: now)
+    }
+
+    mutating func reportChat(_ signal: ChatSignal, at now: Double) {
+        guard tracksChat, application == .open, demo == nil, now.isFinite, now >= (lastChatAt ?? 0) else { return }
+        let previous = poseState
+        chat = signal
+        lastChatAt = now
+        if signal == .ready || signal == .replying { seenChat.insert(signal) }
+        if poseState != previous { changedAt = now }
     }
 
     mutating func rehearse(_ scene: SisterState?, at now: Double) {
         application = nil
         code = nil
+        chat = nil
+        lastChatAt = nil
         var rehearsal = Rehearsal()
         rehearsal.choose(scene, at: now)
         demo = rehearsal
     }
 
     mutating func advance(to now: Double) {
+        if let lastChatAt, now - lastChatAt >= 2, chat == .ready || chat == .replying {
+            reportChat(.unavailable, at: now)
+        }
         if var rehearsal = demo {
             let touring = rehearsal.choice == nil
             rehearsal.advance(to: now)
@@ -77,9 +105,15 @@ struct SisterFeed {
         let next = readDesktop()
         let signal = next == .open && tracksCode ? readCode() : nil
         if let signal, CodeSignal.reported.contains(signal) { seen.insert(signal) }
-        if next != application || signal != code { changedAt = now }
+        let previous = poseState
+        let changed = next != application || signal != code
+        if next != .open {
+            chat = nil
+            lastChatAt = nil
+        }
         application = next
         code = signal
+        if changed && (chat != .replying || poseState != previous) { changedAt = now }
         nextPoll = now + 1.5
     }
 }

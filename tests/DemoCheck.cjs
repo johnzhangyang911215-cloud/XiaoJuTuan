@@ -6,6 +6,22 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(file, 'utf8');
+const info = read('mac/Info.plist');
+const version = info.match(/<key>XJTRelease<\/key>\s*<string>([^<]+)<\/string>/)[1];
+const revision = info.match(/<key>CFBundleVersion<\/key>\s*<string>(\d+)<\/string>/)[1];
+const site = read('docs/index.html');
+const releases = 'https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/';
+for (const file of ['docs/index.html', 'README.md']) {
+  const contents = read(file);
+  for (const target of ['tag/v' + version, 'download/v' + version + '/SHA256SUMS',
+    'download/v' + version + '/XiaoJuTuan-macOS-' + version + '.zip']) {
+    assert.ok(contents.includes(releases + target), file + ' must link to ' + target);
+  }
+  assert.ok(contents.includes('跟随 Chat 和本机 Code') && contents.includes('Follow Chat and local Code'),
+    file + ' must explain the opt-in in both languages');
+}
+assert.ok(!info.includes('<key>XJTDefaultChat</key>'), 'Public builds leave Chat off by default');
+assert.ok(site.includes('pet.js?v=' + revision), 'Load the matching demo script');
 const controls = {};
 for (const [, id] of read('docs/index.html').matchAll(/ id="([^"]+)"/g)) {
   controls[id] = {
@@ -18,6 +34,7 @@ for (const [, id] of read('docs/index.html').matchAll(/ id="([^"]+)"/g)) {
   };
 }
 const document = {
+  currentScript: { src: 'https://example.org/' + site.match(/<script defer src="([^"]+)"/)[1] },
   documentElement: {},
   getElementById: id => controls[id],
   querySelectorAll: () => [],
@@ -43,6 +60,9 @@ function choose(name) {
 
 assert.equal(document.documentElement.lang, 'zh-Hans');
 assert.equal(current(), 'running');
+assert.ok(animated.src.endsWith('running.webp?v=' + revision));
+assert.ok(poster.src.endsWith('running-still.webp?v=' + revision));
+assert.ok(controls.panel.alt.includes('Chat'));
 assert.equal(scenes.options.length, 9);
 for (const { value } of scenes.options) {
   for (const suffix of ['.webp', '-still.webp']) {
@@ -67,7 +87,7 @@ assert.equal(scenes.options[scenes.selectedIndex].text, 'Approval');
 motion.onclick();
 assert.equal(animated.src, undefined);
 motion.onclick();
-assert.ok(animated.src.endsWith('approval.webp'));
+assert.ok(animated.src.endsWith('approval.webp?v=' + revision));
 tour.onclick();
 assert.equal(current(), 'running');
 assert.equal(delay, 4000);
@@ -92,7 +112,7 @@ reduce.matches = true;
 reduce.listener();
 assert.equal(animated.src, undefined);
 lang.onclick();
-assert.equal(controls.panel.src, 'media/panel-zh.png');
+assert.equal(controls.panel.src, 'media/panel-zh.png?v=' + revision);
 choose('done');
 const oldPoster = poster.onload;
 oldPoster();

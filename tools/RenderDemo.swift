@@ -82,7 +82,7 @@ import ImageIO
             draw(c, .running, 1.61, 324, 78, 480)
             text("小橘团", 872, 222, 114, 0x372623, bold: true)
             text("XiaoJuTuan", 872, 338, 66, 0xcb4e19, bold: true)
-            text("Claude Code  ·  macOS", 872, 443, 35, 0x795545)
+            text("Claude Chat + Code  ·  macOS", 872, 443, 31, 0x795545)
         }
         for look in SisterLook.allCases {
             let renderer = try SisterRenderer(art: art, look: look)
@@ -95,7 +95,7 @@ import ImageIO
             try frame(344, 492, output.appendingPathComponent("panel-\(lang.rawValue).png")) { c in
                 c.scaleBy(x: 2, y: 2)
                 pet.draw(Pose(.running, at: 1.5), size: CGSize(width: 172, height: 246),
-                         load: MachineLoad(cpu: 24, ram: 61), application: .open, code: .busy)
+                         load: MachineLoad(cpu: 24, ram: 61), application: .open, code: .lastIdle, chat: .replying)
             }
         }
         try frame(144, 144, output.appendingPathComponent("icon.png")) { _ in

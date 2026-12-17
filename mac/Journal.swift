@@ -1,75 +1,124 @@
 import AppKit
 
 extension SisterRenderer {
-    // Open spread, viewed from slightly above. Page coordinates pivot around the gutter.
+    // The spine is nearest the viewer. Paper faces the reader, behind the
+    // boards. Her right hand (screen left) starts each turn.
     func openJournal(_ p: Pose) {
         let rise = sin(.pi * p.page)
         let done = p.state == .done
-        let right = (114 - (look.soft ? 44 : 23) * rise, 8 - 37 * rise)
+        let start = rise * (1 - ease(p.page, 0.42, 0.86))
+        let land = rise * ease(p.page, 0.25, 0.73)
+        let left = (-115 + 22 * start, 9 - 44 * start)
+        let right = (115 - 7 * land, 10 - 18 * land)
         if !look.soft {
-            forearm((-158, -40), (-114, 8))
+            forearm((-158, -40), left)
             forearm((168, -40), done ? (129, -28 - 39 * p.check) : right)
         }
-        shadow(8, 0.43) {
-            for side in [-1.0, 1.0] {
-                let cover = leaf(side, width: 119, halfHeight: 53, arc: 25)
-                stroke(cover, color(0x212846), 16)
-                stroke(cover, color(0x495581), 9)
-            }
-        }
+        // The page block peeks above the binding. No front-facing lines of text.
         for side in [-1.0, 1.0] {
-            let sheet = leaf(side, width: 116, halfHeight: 47, arc: 23)
-            at(0, 4) { paint(sheet, [0xe0a468, 0xffdeb1, 0xc98b59]) }
-            at(0, -3) {
-                paint(sheet, [0xfffdf1, 0xfff4d8, 0xffdfb5])
-                if side < 0 || !done { ruling(side, width: 116, arc: 23) }
+            at(0, 0) {
+                c.scaleBy(x: side, y: 1)
+                let edge = CGMutablePath()
+                edge.move(to: CGPoint(x: 0, y: -40))
+                edge.addQuadCurve(to: CGPoint(x: 106, y: -66), control: CGPoint(x: 43, y: -71))
+                edge.addQuadCurve(to: CGPoint(x: 114, y: -55), control: CGPoint(x: 114, y: -66))
+                edge.addLine(to: CGPoint(x: 109, y: -27))
+                edge.addLine(to: CGPoint(x: 0, y: -24))
+                edge.closeSubpath()
+                stroke(edge, color(0x744734, 0.72), 3.6)
+                paint(edge, [0xfffdf0, 0xffebc0, 0xe2ae70])
+                curve(color(0xc58d58, 0.65), 1.8, (5, -37), (49, -62), (111, -61))
+                curve(color(0xfffdf0), 2.0, (5, -42), (47, -70), (104, -65))
             }
         }
-        line(color(0x9d5933, 0.19), 9, (0, -49), (0, 43))
-        line(color(0xb56b47, 0.43), 3, (0, -49), (0, 43))
-        // Woven bookmark, tucked below the endpapers.
-        line(color(0x922b2c), 14, (-68, 36), (-70, 60))
-        line(color(0xf85936), 10, (-69, 36), (-71, 60))
-        if rise > 0.001 {
-            let cosA = cos(.pi * p.page)
-            let side = cosA < 0 ? -1.0 : 1.0
-            let width = abs(cosA) * 114
-            // Project the lifted edge upward as the sheet rotates. The curl follows
-            // the corner, with a separate shadow sliding across the facing page.
-            let curl = 31 * rise
-            let paper = leaf(side, width: width, halfHeight: 47, arc: 23 + curl, lift: curl)
-            at(0, -3) {
-                let shade = leaf(side, width: width + 8, halfHeight: 46, arc: 22)
-                c.setFillColor(color(0x85502e, 0.23 * rise).cgColor)
-                c.addPath(shade)
-                c.fillPath()
-                shadow(3, 0.24) {
-                    paint(paper, side > 0 ? [0xfffefa, 0xfff6dc, 0xe6b283] : [0xfff2d2, 0xffebc6, 0xebb27c])
+        if rise > 0.001 { turningLeaf(p.page, rise) }
+
+        // A folded cloth cover, two independently lit boards, a rounded spine
+        // and the little gold emblem from her closed journal.
+        shadow(7, 0.40) {
+            line(color(0x922b2c), 14, (-41, 36), (-44, 67))
+            line(color(0xf85936), 10, (-41, 36), (-44, 66))
+            for side in [-1.0, 1.0] {
+                at(0, 0) {
+                    c.scaleBy(x: side, y: 1)
+                    let board = CGMutablePath()
+                    board.move(to: CGPoint(x: 0, y: -36))
+                    board.addLine(to: CGPoint(x: 108, y: -57))
+                    board.addQuadCurve(to: CGPoint(x: 119, y: -47), control: CGPoint(x: 120, y: -59))
+                    board.addLine(to: CGPoint(x: 116, y: 34))
+                    board.addQuadCurve(to: CGPoint(x: 107, y: 45), control: CGPoint(x: 116, y: 43))
+                    board.addLine(to: CGPoint(x: 0, y: 59))
+                    board.closeSubpath()
+                    stroke(board, color(0x222a4a), 6)
+                    paint(board, side > 0 ? [0x809ac3, 0x456087, 0x26385e] : [0x5e7ba7, 0x364e76, 0x202f50])
+                    line(color(0xc7daf7, 0.71), 3, (7, -35), (107, -55))
+                    line(color(0xa4bcdf, 0.35), 2, (15, 51), (103, 40))
+                    line(color(0x152344, 0.32), 4, (12, -31), (12, 53))
+                    line(color(0x9fbade, 0.48), 2, (15, -31), (15, 51))
                 }
-                stroke(paper, color(0xbc824f, 0.8), 2.8)
-                if width > 22 { ruling(side, width: width, arc: 23 + curl, lift: curl) }
             }
         }
-        hand(-114, 8, 82, 85, 0.19)
+        line(color(0x172943), 17, (0, -30), (0, 52))
+        line(color(0x3e527c), 14, (0, -31), (0, 52))
+        line(color(0x90acce, 0.78), 3.4, (-3, -31), (-3, 52))
+        for y in [-17.0, 38.0] {
+            line(color(0xf2bf64), 5, (-6, y), (6, y))
+            line(color(0xffeda6), 1.6, (-5, y - 1), (2, y - 1))
+        }
+        if !done {
+            at(56, 0, -0.11) {
+                star(0, 0, 23)
+                star(26, -23, 8.4)
+            }
+        }
+        hand(left.0, left.1, 78, 83, 0.19 + 0.41 * start)
         if done {
+            // A separate sticker makes the simulated check legible on the outside.
+            at(57, -4, -0.08) {
+                let label = CGPath(roundedRect: CGRect(x: -43, y: -36, width: 86, height: 79),
+                                   cornerWidth: 12, cornerHeight: 12, transform: nil)
+                shadow(3, 0.28) { paint(label, [0xffffef, 0xffebbf]) }
+            }
             writeCheck(p)
         } else {
-            hand(right.0, right.1, 82, 85, -0.19 - 0.41 * rise)
+            hand(right.0, right.1, 78, 83, -0.19 - 0.24 * land)
         }
     }
 
-    private func leaf(
-        _ side: Double, width: Double, halfHeight h: Double, arc: Double,
-        lift: Double = 0
-    ) -> CGPath {
-        let x = side * width
-        let page = CGMutablePath()
-        page.move(to: CGPoint(x: 0, y: -h))
-        page.addQuadCurve(to: CGPoint(x: x, y: -h - 8 - lift), control: CGPoint(x: x * 0.48, y: -h - arc))
-        page.addQuadCurve(to: CGPoint(x: x, y: h - 8 - lift), control: CGPoint(x: x * 1.03, y: -lift))
-        page.addQuadCurve(to: CGPoint(x: 0, y: h), control: CGPoint(x: x * 0.48, y: h - arc))
-        page.closeSubpath()
-        return page
+    private func turningLeaf(_ phase: Double, _ lift: Double) {
+        // Project the curling top edge around the spine. The near cover
+        // occludes its lower half as it crosses from the reader's right to left.
+        let tip = -106 * cos(.pi * phase)
+        let paper = CGMutablePath()
+        paper.move(to: CGPoint(x: 0, y: -40))
+        let leading = CGPoint(x: tip, y: -65 - 29 * lift)
+        // Keep the two boundaries on the same side of the hinge all the
+        // way to the edge-on frame. A fixed sideways offset twists the tip.
+        let control = CGPoint(x: (0.52 - 0.14 * lift) * tip, y: -69 - 13 * lift)
+        paper.addQuadCurve(to: leading, control: control)
+        paper.addQuadCurve(to: CGPoint(x: tip * 0.93, y: -30),
+                           control: CGPoint(x: tip * (1.06 + 0.22 * lift), y: -60 - 14 * lift))
+        paper.addLine(to: CGPoint(x: 0, y: -23))
+        paper.closeSubpath()
+        shadow(4, 0.23) {
+            stroke(paper, color(0xb77549), 3)
+            paint(paper, [0xfffffb, 0xffefcc, 0xd6a15e])
+        }
+        curve(color(0xfffdf4), 2.4, (0, -40), (control.x, control.y), (leading.x, leading.y))
+    }
+
+    private func star(_ x: Double, _ y: Double, _ radius: Double) {
+        at(x, y) {
+            let points = [(0.0,-1.19), (0.26,-0.26), (1.0,0.0), (0.26,0.25),
+                          (0.0,1.22), (-0.26,0.25), (-1.0,0.0), (-0.26,-0.26)]
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: 0, y: -radius * 1.19))
+            for (a,b) in points.dropFirst() { path.addLine(to: CGPoint(x: a * radius, y: b * radius)) }
+            path.closeSubpath()
+            shadow(2, 0.37) {
+                paint(path, [0xfff6c0, 0xffdc69, 0xf78d23])
+            }
+        }
     }
 
     private func paint(_ shape: CGPath, _ colors: [Int]) {
@@ -77,20 +126,6 @@ extension SisterRenderer {
             c.addPath(shape)
             c.clip()
             gradient(shape.boundingBox.minY, shape.boundingBox.maxY, colors)
-        }
-    }
-
-    private func ruling(_ side: Double, width: Double, arc: Double, lift: Double = 0) {
-        // Quadratic page surface sampled along a few short, purely decorative rules.
-        for row in 0...3 {
-            let path = CGMutablePath()
-            for i in 3...(row == 3 ? 11 : 17) {
-                let u = Double(i) / 20
-                let y = Double(row * 17 - 26) - 2 * (1 - u) * u * arc - u * u * (8 + lift)
-                let q = CGPoint(x: width * side * u, y: y)
-                if i == 3 { path.move(to: q) } else { path.addLine(to: q) }
-            }
-            stroke(path, color(row == 0 ? 0xd47a42 : 0xb99b81, 0.85), row == 0 ? 6 : 4)
         }
     }
 

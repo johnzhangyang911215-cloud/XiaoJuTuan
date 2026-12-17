@@ -103,8 +103,9 @@ struct Pose: Equatable {
             lookX = 7 * gaze
             lookY = 7 - 20 * gaze
         case .running:
-            lookX = 5.5 * sin(phase * 4 * .pi / Self.pagePeriod)
-            lookY = 8 - 2 * sin(page * .pi)
+            // Scan the open spread, then follow the raised sheet back across it.
+            lookX = 6.5 * (1 - 2 * ease(phase, 0, 0.95) + 2 * page)
+            lookY = 9 - 3 * sin(page * .pi)
         case .done:
             lookX = 6 * writing
             lookY = 9 * writing + 5 * nod

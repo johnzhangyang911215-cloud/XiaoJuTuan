@@ -23,7 +23,8 @@ extension SisterRenderer {
         let b = p.breathe * 1.7
         let rise = sin(.pi * p.page)
         for s in [-1.0, 1.0] {
-            let raised = s > 0 ? (p.state == .done ? 0.9 + 0.4 * p.check : rise) : 0
+            let raised = p.state == .done ? (s > 0 ? 0.9 + 0.4 * p.check : 0)
+                : s < 0 ? rise * (1 - ease(p.page, 0.42, 0.86)) : 0.52 * rise * ease(p.page, 0.25, 0.73)
             let opening = p.openBook ? 1.0 : 0.0
             at(207 + 115 * s, 272 + b - 5 * p.hug - 26 * raised, -s * (0.45 - 0.23 * opening - 0.63 * raised)) {
                 shadow(8, 0.29) {

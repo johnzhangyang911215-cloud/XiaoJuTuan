@@ -22,14 +22,14 @@ cp mac/Art/mochi/sleeve.png "$contents/Resources/Art/mochi/"
 cp mac/Info.plist "$contents/"
 plutil -lint "$contents/Info.plist"
 swift=(/usr/bin/swiftc -swift-version 5 -module-cache-path "$build/ModuleCache" -framework AppKit)
-drawing=(mac/{Language,Status,Rehearsal,SisterFeed,CodeSignal,Appearance,Renderer,Journal,SoftRobot,Mochi}.swift)
+drawing=(mac/{Language,Status,Rehearsal,SisterFeed,CodeSignal,ChatSignal,Appearance,Renderer,Journal,SoftRobot,Mochi}.swift)
 "${swift[@]}" "${drawing[@]}" tools/ClaudeSisterIcon.swift -o "$stage/icon"
 "$stage/icon" "$contents/Resources/Art" "$contents/Resources/XiaoJuTuan.icns"
 
 for arch in arm64 x86_64; do
     "${swift[@]}" -O -whole-module-optimization -target "$arch-apple-macosx13.0" \
         -module-name XiaoJuTuan -file-prefix-map "$PWD=." -debug-prefix-map "$PWD=." \
-        "${drawing[@]}" mac/{HostUsage,ClaudeDesktop,CodeRegistry,DesktopCode,SisterWindow,main}.swift \
+        "${drawing[@]}" mac/{HostUsage,ClaudeDesktop,CodeRegistry,DesktopCode,DesktopChat,SisterWindow,main}.swift \
         -framework Security -o "$stage/$arch"
 done
 bin="$contents/MacOS/XiaoJuTuan"

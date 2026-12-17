@@ -3,10 +3,11 @@
 // The browser never receives local machine activity. Only the packaged demo poses are used.
 (() => {
   const get = id => document.getElementById(id);
+  const mediaVersion = new URL(document.currentScript.src).search;
   const scene = get('scenes'), poster = get('poster'), animated = get('animated');
   const tour = get('tour'), motion = get('motion'), lang = get('lang');
   const scenes = [
-    ['running', '工作中', 'Working', '一页一页翻，陪你等 Code 忙完。', 'Turning pages while Code works.'],
+    ['running', '工作中', 'Working', 'Chat 在回复，或 Code 正忙，我就翻书。', 'I read while Chat replies or Code works.'],
     ['input', '等输入', 'Input', '有个问题等你回，去 Code 页看看吧。', 'Code has a question for you.'],
     ['approval', '待审批', 'Approval', '请回 Claude 审批，我只能提醒你。', 'Review in Claude. I can only remind you.'],
     ['done', '模拟收工', 'Demo success', '只在演示里打勾。空闲不代表成功。', 'Demo only. Idle never means success.'],
@@ -62,7 +63,7 @@
         poster.style.visibility = 'visible';
       }
     };
-    const keyframe = path + '-still.webp';
+    const keyframe = path + '-still.webp' + mediaVersion;
     if (poster.getAttribute('src') === keyframe && poster.complete) poster.onload();
     else poster.src = keyframe;
     if (!still) {
@@ -71,21 +72,21 @@
         animated.hidden = false;
         poster.style.visibility = 'hidden';
       };
-      animated.src = path + '.webp';
+      animated.src = path + '.webp' + mediaVersion;
     }
   }
 
   function language() {
     document.documentElement.lang = pick('zh-Hans', 'en');
-    document.title = pick('小橘团 · Claude Code 的 Mac 桌宠', 'XiaoJuTuan · A Mac pet for Claude Code');
+    document.title = pick('小橘团 · Claude Chat 和 Code 的 Mac 桌宠', 'XiaoJuTuan · A Mac pet for Claude Chat and Code');
     lang.textContent = pick('English', '中文');
     lang.lang = pick('en', 'zh-Hans');
     for (const [node, zh] of strings) node.textContent = pick(zh, node.dataset.en);
     for (const [node, zh] of labels) node.setAttribute('aria-label', pick(zh, node.dataset.label));
     scene.replaceChildren(...scenes.map(([name, zh, english]) => new Option(pick(zh, english), name)));
     const panel = get('panel');
-    panel.src = pick('media/panel-zh.png', 'media/panel-en.png');
-    panel.alt = pick('状态栏示例，Code 工作中，CPU 24%，内存 61%', 'Sample panel. Code working, CPU 24%, RAM 61%.');
+    panel.src = pick('media/panel-zh.png', 'media/panel-en.png') + mediaVersion;
+    panel.alt = pick('小窗示例，Chat 回复中，Code 已接入，CPU 24%，内存 61%', 'Sample panel. Chat replying, Code linked, CPU 24%, RAM 61%.');
     describe();
   }
 

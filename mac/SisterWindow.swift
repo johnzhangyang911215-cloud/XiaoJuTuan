@@ -53,23 +53,37 @@ final class SisterWindow: NSObject {
     private var host = HostUsage()
     private(set) var load: MachineLoad?
     private var feed: SisterFeed
+    private let readChat: () -> ChatSignal
+    private var chatEpoch = 0
+    private var readingChat = false
+    private var nextChat: TimeInterval = 0
     private var drawnPresence: DesktopPresence?
     private var drawnCode: CodeSignal?
+    private var drawnChat: ChatSignal?
+    private var drawnChatTracking = false
     private var drawnTracking = true
     private var pose = Pose(.idle, at: 0)
     private var now: Double { ProcessInfo.processInfo.systemUptime }
     var state: SisterState { feed.task }
     var application: DesktopPresence? { feed.application }
     var code: CodeSignal? { feed.code }
-    private var summary: String? { application?.summary(code, trackCode: feed.tracksCode) }
+    var chat: ChatSignal? { feed.chat }
+    private var summary: String? {
+        guard let app = application else { return nil }
+        let info = app.summary(code, trackCode: feed.tracksCode)
+        guard feed.tracksChat, app == .open else { return info }
+        return info + " · Chat " + (chat?.title ?? localized("检测中", "Checking"))
+    }
 
     init(
         renderer: SisterRenderer, preferences: UserDefaults? = nil,
         readDesktop: @escaping () -> DesktopPresence = DesktopPresence.current,
-        readCode: @escaping () -> CodeSignal = DesktopCode.current, show: Bool = true
+        readCode: @escaping () -> CodeSignal = DesktopCode.current,
+        readChat: @escaping () -> ChatSignal = DesktopChat.current, show: Bool = true
     ) {
         self.renderer = renderer
         self.preferences = preferences
+        self.readChat = readChat
         self.feed = SisterFeed(readCode: readCode, readDesktop: readDesktop)
         super.init()
         PetLanguage.current = preferences?.string(forKey: "language").flatMap(PetLanguage.init(rawValue:)) ?? PetLanguage.system
@@ -87,7 +101,9 @@ final class SisterWindow: NSObject {
         view.pet = self
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.image)
-        feed.follow(at: now, trackCode: preferences?.object(forKey: "trackCode") as? Bool ?? true)
+        let chatDefault = Bundle.main.object(forInfoDictionaryKey: "XJTDefaultChat") as? Bool ?? false
+        feed.follow(at: now, trackCode: preferences?.object(forKey: "trackCode") as? Bool ?? true,
+                    trackChat: preferences?.object(forKey: "trackChat") as? Bool ?? chatDefault)
         setMeters(preferences?.object(forKey: "showMeters") as? Bool ?? true)
         resize(reset: true)
         update()
@@ -131,7 +147,8 @@ final class SisterWindow: NSObject {
     }
 
     func paint(size: CGSize) {
-        renderer.draw(pose, size: size, load: load, application: application, code: code, trackCode: feed.tracksCode)
+        renderer.draw(pose, size: size, load: load, application: application, code: code,
+                      trackCode: feed.tracksCode, chat: chat)
     }
 
     // Sample whole-machine counters independently of animation frames and mock task data.
@@ -172,7 +189,7 @@ final class SisterWindow: NSObject {
         if application == nil { hint = localized("仅为动画演示。点按可返回本机状态。", "Simulated animation. Click to return to local tracking.") }
         else if !feed.tracksCode { hint = localized("只检测 Claude 是否打开，未读取任务状态。", "Only checking whether Claude is open. Task tracking is off.") }
         else { hint = code?.explanation ?? localized("等待 Claude 桌面版启动。无法判断登录或网络状态。", "Waiting for Claude Desktop. Sign-in and connectivity are unknown.") }
-        view.toolTip = title + readings + "\n" + hint
+        view.toolTip = title + readings + "\n" + hint + (chat.map { "\nChat · " + $0.explanation } ?? "")
     }
 
     @objc private func motionChanged(_ notification: Notification) { update() }
@@ -187,13 +204,46 @@ final class SisterWindow: NSObject {
         timer = next
     }
 
+    // Keep Electron accessibility calls off the animation thread. At most one
+    // read can be in flight. Results from a previous mode are discarded.
+    private func invalidateChat() {
+        chatEpoch &+= 1
+        nextChat = 0
+    }
+
+    private func pollChat(at t: TimeInterval) {
+        guard feed.tracksChat && application == .open, !readingChat, t >= nextChat else { return }
+        let epoch = chatEpoch
+        let source = readChat
+        readingChat = true
+        nextChat = t + 0.55
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let result = source()
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.readingChat = false
+                let completed = self.now
+                guard self.chatEpoch == epoch, completed - t < 1, self.application == .open,
+                      self.feed.tracksChat else { return }
+                self.feed.reportChat(result, at: completed)
+                if result == .needsAccess { self.nextChat = completed + 1.5 }
+                self.update()
+            }
+        }
+    }
+
     private func update() {
         let t = now
         feed.advance(to: t)
+        if drawnPresence == .open && application != .open { invalidateChat() }
+        pollChat(at: t)
         let captionChanged = drawnPresence != application || drawnCode != code || drawnTracking != feed.tracksCode
+            || drawnChat != chat || drawnChatTracking != feed.tracksChat
         let resizeForMode = timer != nil && (drawnPresence == nil) != (application == nil)
         drawnPresence = application
         drawnCode = code
+        drawnChat = chat
+        drawnChatTracking = feed.tracksChat
         drawnTracking = feed.tracksCode
         let posture = feed.poseState
         if timer == nil || captionChanged || posture != pose.state { updateLabel() }
@@ -226,7 +276,15 @@ final class SisterWindow: NSObject {
             line(seen.isEmpty ? pending : localized("本次收到过 · ", "Seen this run · ") + seen.joined(separator: localized("、", ", ")))
         }
         info.addItem(.separator())
-        line(localized("Chat · 尚未接入", "Chat · Not connected"))
+        if !feed.tracksChat { line(localized("Chat · 检测已关闭", "Chat · Tracking off")) }
+        else if feed.demo != nil { line(localized("Chat · 演示期间暂停", "Chat · Paused for demo")) }
+        else if let chat {
+            line("Chat · " + chat.title)
+            line(chat.explanation)
+            if feed.seenChat.contains(.replying) {
+                line(localized("本次已检测到 Chat 回复", "Chat reply observed this run"))
+            }
+        } else { line(localized("Chat · 等待聊天窗口", "Chat · Waiting for a window")) }
         line(localized("Cowork · 尚未接入", "Cowork · Not connected"))
         info.addItem(.separator())
         line(localized("只读状态，审批请回 Claude 操作", "Read-only · Review approvals in Claude"))
@@ -250,10 +308,17 @@ final class SisterWindow: NSObject {
         let version = Bundle.main.object(forInfoDictionaryKey: "XJTRelease") as? String
         add(Self.appTitle + (version.map { " · " + $0 } ?? ""), -1).isEnabled = false
         add(summary ?? localized("正在演示，审批仅提示", "Demo active · Alerts only"), -2).isEnabled = false
-        let follow = add(localized("跟随本机 Code", "Follow local Code"), 11, checked: application != nil && feed.tracksCode)
+        let both = add(localized("跟随 Chat 和本机 Code", "Follow Chat and local Code"), 15,
+                       checked: application != nil && feed.tracksChat)
+        both.toolTip = localized("通过辅助功能只读聊天输入区的按钮状态。不读正文，不代点。", "Read Chat button status via Accessibility. No messages or clicks.")
+        if chat == .needsAccess {
+            let help = add(localized("为 Chat 开启辅助功能…", "Allow Accessibility for Chat…"), 16)
+            help.toolTip = ChatSignal.needsAccess.explanation
+        }
+        let follow = add(localized("跟随本机 Code", "Follow local Code"), 11, checked: application != nil && feed.tracksCode && !feed.tracksChat)
         follow.toolTip = localized("只读 Claude 桌面版的本机 Code 状态。审批请回到 Claude 操作。", "Read local Claude Desktop Code activity. Review requests in Claude.")
         let only = add(localized("仅看应用开关", "App presence only"), 13, checked: application != nil && !feed.tracksCode)
-        only.toolTip = localized("关闭 Code 任务检测，只查看 Claude 桌面应用是否运行。", "Stop tracking tasks and only check whether Claude Desktop is running.")
+        only.toolTip = localized("关闭 Chat 和 Code 检测，只查看 Claude 桌面应用是否运行。", "Stop tracking Chat and Code and only check whether Claude Desktop is running.")
         add(localized("接入情况", "Connection details"), 14).submenu = sources()
         menu.addItem(.separator())
         add(localized("自动演示一轮（39 秒）", "Play one tour (39 seconds)"), 10, checked: feed.demo != nil && feed.demo?.choice == nil)
@@ -307,9 +372,16 @@ final class SisterWindow: NSObject {
                 alert.messageText = localized("无法打开这套外观，已保留原外观。", "Could not load this look. Your current look is unchanged.")
                 alert.runModal()
             }
-        case 11, 13:
-            feed.follow(at: now, trackCode: item.tag == 11)
+        case 16:
+            // The user explicitly selected the permission item. Never prompt at startup.
+            guard chat == .needsAccess && feed.tracksChat else { return }
+            let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+            _ = AXIsProcessTrustedWithOptions(options)
+        case 11, 13, 15:
+            invalidateChat()
+            feed.follow(at: now, trackCode: item.tag != 13, trackChat: item.tag == 15)
             preferences?.set(feed.tracksCode, forKey: "trackCode")
+            preferences?.set(feed.tracksChat, forKey: "trackChat")
         case 10: feed.rehearse(nil, at: now)
         case 100..<(100 + SisterState.allCases.count):
             feed.rehearse(SisterState.allCases[item.tag - 100], at: now)

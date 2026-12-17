@@ -71,10 +71,10 @@ final class SisterRenderer {
 
     func draw(
         _ pose: Pose, size: CGSize, load: MachineLoad? = nil, application: DesktopPresence? = nil,
-        code: CodeSignal? = nil, trackCode: Bool = true
+        code: CodeSignal? = nil, trackCode: Bool = true, chat: ChatSignal? = nil
     ) {
         drawCharacter(pose, width: size.width)
-        caption(pose.state, size, load, application, code, trackCode)
+        caption(pose.state, size, load, application, code, trackCode, chat)
     }
 
     func drawCharacter(_ pose: Pose, width: CGFloat) {
@@ -244,7 +244,7 @@ final class SisterRenderer {
 
     private func caption(
         _ state: SisterState, _ size: CGSize, _ load: MachineLoad?, _ app: DesktopPresence?,
-        _ code: CodeSignal?, _ trackCode: Bool
+        _ code: CodeSignal?, _ trackCode: Bool, _ chat: ChatSignal?
     ) {
         let small = size.width < 150
         let font = NSFont.systemFont(ofSize: small ? 11 : size.width < 190 ? 12 : 13, weight: .semibold)
@@ -252,8 +252,10 @@ final class SisterRenderer {
         let secondLine = app == nil ? 0.0 : (small ? 14.0 : 16.0)
         let titleHeight = lineHeight + secondLine
         let focus = app == .open && trackCode && code != .noSession ? code : nil
-        let prefix = app == nil ? localized("演示  ", "Demo  ") : focus == nil ? "Claude  " : "Code  "
-        let title = focus?.title ?? app?.title ?? state.title
+        let setup = chat == .needsAccess && (focus == nil || focus == .idle || focus == .lastIdle)
+        let showChat = app == .open && (chat?.hasPriority(over: focus) == true || setup)
+        let prefix = app == nil ? localized("演示  ", "Demo  ") : showChat ? "Chat  " : focus == nil ? "Claude  " : "Code  "
+        let title = (showChat ? chat?.title : focus?.title) ?? app?.title ?? state.title
         let text = NSMutableAttributedString(
             string: prefix, attributes: [.font: font, .foregroundColor: color(app == nil ? 0xbec1d1 : 0xffbd90)])
         text.append(
@@ -274,17 +276,26 @@ final class SisterRenderer {
         pill.stroke()
         let left = floor(box.midX - (metrics.width + 13) / 2)
         let midY = box.minY + lineHeight * 0.5
-        let dot = focus == .otherWait ? 0x8eaaff
+        let dot = showChat ? (setup ? 0xffbc72 : state.tint) : focus == .otherWait ? 0x8eaaff
             : app == nil || focus != nil ? state.tint : (app == .open ? 0xff9c62 : 0xbac2d2)
         ellipse(left + 3.5, midY, 3.7, 3.7, color(dot))
         text.draw(at: CGPoint(x: left + 13, y: midY - metrics.height / 2))
         if let app {
             let secondary: String
-            switch focus {
-            case .lastIdle: secondary = localized("上次记录 · 空闲", "Last seen idle")
-            case .unreported: secondary = localized("任务状态未知", "Activity unknown")
-            case nil: secondary = !trackCode ? localized("任务检测已关", "Tracking off") : app == .open ? localized("Code 暂无信号", "No Code signal") : localized("等待本机 Code", "Waiting for Code")
-            default: secondary = localized("Claude · 本机", "Claude · Local")
+            if showChat {
+                if setup { secondary = localized("点我开启辅助功能", "Click for access") }
+                else if focus == .lastIdle { secondary = localized("Code · 已接入", "Code · Linked") }
+                else if let focus { secondary = "Code · " + focus.title }
+                else { secondary = localized("Claude · 本机", "Claude · Local") }
+            } else if let chat, app == .open {
+                secondary = "Chat · " + chat.title
+            } else {
+                switch focus {
+                case .lastIdle: secondary = localized("上次记录 · 空闲", "Last seen idle")
+                case .unreported: secondary = localized("任务状态未知", "Activity unknown")
+                case nil: secondary = !trackCode ? localized("任务检测已关", "Tracking off") : app == .open ? localized("Code 暂无信号", "No Code signal") : localized("等待本机 Code", "Waiting for Code")
+                default: secondary = localized("Claude · 本机", "Claude · Local")
+                }
             }
             let detail = NSAttributedString(
                 string: secondary,

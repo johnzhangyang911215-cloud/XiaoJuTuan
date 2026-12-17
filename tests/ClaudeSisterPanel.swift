@@ -208,7 +208,7 @@ import AppKit
             require(items.allSatisfy { !$0.isEnabled && $0.action == nil }, "source info never invokes a task action")
             return items.map(\.title)
         }
-        require(details().contains("Chat · 尚未接入") && details().contains("Cowork · 尚未接入"), "separate surfaces")
+        require(details().contains("Chat · 检测已关闭") && details().contains("Cowork · 尚未接入"), "separate surfaces")
         require(details().contains("Code 检测已关闭"), "paused information")
         live.performActionForItem(at: live.indexOfItem(withTag: 11))
         require(fixture.state == .running && reads == 1, "first Code sample")

@@ -28,7 +28,8 @@ extension SisterRenderer {
         let b = p.breathe * 1.65
         let turn = sin(.pi * p.page)
         for s in [-1.0, 1.0] {
-            let reach = s > 0 ? turn : 0.0
+            let reach = s < 0 ? turn * (1 - ease(p.page, 0.42, 0.86))
+                : 0.52 * turn * ease(p.page, 0.25, 0.73)
             let pen = p.state == .done && s > 0
             let x: Double
             let handY: Double
@@ -80,7 +81,7 @@ extension SisterRenderer {
     private func mochiFace(_ p: Pose) {
         let ink = color(0x32202a)
         let gazeX = p.state == .idle ? 0 : p.lookX
-        let gazeY = p.state == .idle ? 0 : p.lookY - (p.openBook ? 4.0 : 0.0)
+        let gazeY = p.state == .idle ? 0 : p.lookY - (p.state == .done ? 4.0 : 0.0)
         at(-6 + gazeX, -20 + gazeY) {
             for side in [-1.0, 1.0] {
                 soften(34, 16, 0xfe4657, p.quiet ? 0.28 : 0.66, x: 86 * side, y: 24)
