@@ -3,6 +3,7 @@
 // Exercise the web demo with a fake clock, local HTML IDs and a small DOM stand-in.
 // Run from the repository root using Node.js. No browser or network is required.
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(file, 'utf8');
@@ -11,15 +12,25 @@ const version = info.match(/<key>XJTRelease<\/key>\s*<string>([^<]+)<\/string>/)
 const revision = info.match(/<key>CFBundleVersion<\/key>\s*<string>(\d+)<\/string>/)[1];
 const site = read('docs/index.html');
 const releases = 'https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/';
+const mirror = 'https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/downloads/';
+const archive = 'XiaoJuTuan-macOS-' + version + '.zip';
 for (const file of ['docs/index.html', 'README.md']) {
   const contents = read(file);
   for (const target of ['tag/v' + version, 'download/v' + version + '/SHA256SUMS',
-    'download/v' + version + '/XiaoJuTuan-macOS-' + version + '.zip']) {
+    'download/v' + version + '/' + archive]) {
     assert.ok(contents.includes(releases + target), file + ' must link to ' + target);
+  }
+  for (const name of [archive, 'SHA256SUMS']) {
+    assert.ok(contents.includes(mirror + name), file + ' must link to the mirror for ' + name);
   }
   assert.ok(contents.includes('跟随 Chat 和本机 Code') && contents.includes('Follow Chat and local Code'),
     file + ' must explain the opt-in in both languages');
 }
+const zip = fs.readFileSync('docs/downloads/' + archive);
+const digest = createHash('sha256').update(zip).digest('hex');
+assert.equal(read('docs/downloads/SHA256SUMS').trimEnd(), digest + '  ' + archive);
+assert.ok(site.includes((zip.length / 1024 ** 2).toFixed(2) + ' MiB'), 'Show the current ZIP size');
+console.log('PASS Mac release and mirror links, ZIP size and SHA-256');
 assert.ok(!info.includes('<key>XJTDefaultChat</key>'), 'Public builds leave Chat off by default');
 assert.ok(site.includes('pet.js?v=' + revision), 'Load the matching demo script');
 const controls = {};

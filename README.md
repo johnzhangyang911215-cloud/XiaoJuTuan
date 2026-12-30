@@ -7,6 +7,8 @@ A tiny Mac companion for Claude Desktop’s Chat and local Code sessions.
 
 [下载 Mac 版 · Download ZIP](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/XiaoJuTuan-macOS-0.7.0-beta.1.zip)　·　[互动预览](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/?lang=zh)　·　[Try the demo](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/?lang=en)　·　[English](#english)
 
+[**Mac 备用下载 · Mac ZIP mirror**](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/downloads/XiaoJuTuan-macOS-0.7.0-beta.1.zip)　·　6.80 MiB　·　[备用校验文件 · SHA-256](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/downloads/SHA256SUMS)
+
 [![小橘团翻页、抬眼等输入或审批、模拟收工 · Turning pages, asking for attention and a simulated checkmark](docs/media/preview.gif)](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/)
 
 macOS 13+　·　Apple silicon + Intel　·　[v0.7.0-beta.1](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/tag/v0.7.0-beta.1)　·　[SHA-256](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/SHA256SUMS)
@@ -21,7 +23,7 @@ macOS 13+　·　Apple silicon + Intel　·　[v0.7.0-beta.1](https://github.com
 
 ### 放到你的 Mac 上
 
-1. 下载 [Mac 通用 ZIP](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/XiaoJuTuan-macOS-0.7.0-beta.1.zip) 和 [SHA256SUMS](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/SHA256SUMS)。在两个文件所在的目录运行 `shasum -a 256 -c SHA256SUMS` 核对文件。
+1. 下载 [Mac 通用 ZIP](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/XiaoJuTuan-macOS-0.7.0-beta.1.zip) 和 [SHA256SUMS](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/SHA256SUMS)。如果下载超时，可从备用入口获取相同的 [ZIP](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/downloads/XiaoJuTuan-macOS-0.7.0-beta.1.zip) 和 [校验文件](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/downloads/SHA256SUMS)。在两个文件所在的目录运行 `shasum -a 256 -c SHA256SUMS` 核对文件。
 2. 解压，将 `XiaoJuTuan.app` 放进「应用程序」并打开。测试版采用本地临时签名，未经 Apple 公证，macOS 可能拦截。也可以[自行构建](BUILD.md)。
 3. 在屏幕右下角找到她。拖动就能挪位置，点她或菜单栏的小书打开菜单。试试「自动演示一轮（39 秒）」，不用安装或登录 Claude。演示结束后会恢复原先的检测模式。
 4. 首次启动默认选择「跟随本机 Code」。在 Claude 桌面版的 Code 页选择本机运行。点小橘团 →「接入情况」可以查看检测结果。
@@ -54,7 +56,7 @@ XiaoJuTuan is [XiaoYun’s](https://github.com/johnzhangyang911215-cloud/XiaoYun
 
 **New in 0.7 beta**　She turns the pages of her blue notebook while Claude replies in a standard Chat window and puts the book away when the reply stops. Code input and approval requests take priority.
 
-1. Download the [universal Mac ZIP](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/XiaoJuTuan-macOS-0.7.0-beta.1.zip) and [SHA256SUMS](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/SHA256SUMS). Put both files together and run `shasum -a 256 -c SHA256SUMS` in that directory.
+1. Download the [universal Mac ZIP](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/XiaoJuTuan-macOS-0.7.0-beta.1.zip) and [SHA256SUMS](https://github.com/johnzhangyang911215-cloud/XiaoJuTuan/releases/download/v0.7.0-beta.1/SHA256SUMS). If the download times out, the mirror has the same [ZIP](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/downloads/XiaoJuTuan-macOS-0.7.0-beta.1.zip) and [checksum file](https://johnzhangyang911215-cloud.github.io/XiaoJuTuan/downloads/SHA256SUMS). Put both files together and run `shasum -a 256 -c SHA256SUMS` in that directory.
 2. Unzip and move `XiaoJuTuan.app` to Applications. This beta is ad hoc signed and has no Apple notarization. macOS may block it. You can also [build from source](BUILD.md).
 3. Drag the pet to move her. Click her or the menu bar book to change language, choose five looks and four sizes, or play the 39-second tour without Claude. The tour restores your previous mode.
 4. **Follow local Code** is the default. Use a local session in Claude Desktop’s Code tab and check **Connection details**.

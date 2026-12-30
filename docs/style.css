@@ -58,6 +58,11 @@ h1 { margin: 21px 0 29px; font-size: clamp(2.65rem, 5.2vw, 4.32rem); line-height
 #tour svg { color: var(--orange); fill: currentColor; stroke: none; }
 #tour .stop, #tour[aria-pressed="true"] .play, #motion .play, #motion[aria-pressed="true"] .pause { display: none; }
 #tour[aria-pressed="true"] .stop, #motion[aria-pressed="true"] .play { display: block; }
+.mirror { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin-block: -6px 2px; color: var(--muted); font-size: .86rem; }
+.mirror a { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; color: #975029; font-weight: 650; text-decoration: none; }
+.mirror a:hover { text-decoration: underline; }
+.mirror > span { font-size: .8rem; font-variant-numeric: tabular-nums; }
+.mirror a:last-child::before { content: ""; height: 1em; margin-right: 5px; border-left: 1px solid #d7c6b6; }
 .meta { color: var(--muted); font-size: .84rem; }
 /* A lightweight squared-paper preview. All nine poses come from the Mac renderer. */
 .stage {
@@ -154,7 +159,7 @@ footer { background: #f7f1e6; }
   .wrap { width: min(90%, 620px); }
   .hero, .guide, .faq { grid-template-columns: 1fr; gap: 42px; }
   .hero { padding: 36px 0 65px; text-align: center; }
-  .actions, .edition { justify-content: center; margin-inline: auto; }
+  .actions, .edition, .mirror { justify-content: center; margin-inline: auto; }
   .summary { margin-inline: auto; max-width: 29em; }
   h1, :lang(en) h1 { font-size: clamp(2.32rem, 8.4vw, 3.8rem); }
   .stage { padding: 20px 24px 24px; width: min(100%, 510px); margin: auto; }
